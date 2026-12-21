@@ -1,125 +1,79 @@
 <!doctype html>
 <html lang="no">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Gårdsliv – Norsk bondespill</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#243b2b"><title>Gårdsliv – Norsk bondespill</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91b5c6;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-.panel{position:absolute;background:rgba(18,32,25,.82);color:white;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 11px;backdrop-filter:blur(8px);box-shadow:0 4px 18px #0003}
-#stats{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:11px}.stat b{display:block;font-size:15px}
-#message{left:8px;top:67px;max-width:62%;font-size:11px}#actions{right:8px;top:67px;display:flex;flex-direction:column;gap:6px}
-button{border:0;border-radius:12px;padding:10px 11px;background:#e8f0df;color:#203525;font-weight:750;font-size:12px;box-shadow:0 3px 8px #0003;touch-action:none}button:active{transform:scale(.96);background:#cfe2c1}
-#drive{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 12px;pointer-events:none}
-.pad{display:grid;grid-template-columns:62px 62px 62px;grid-template-rows:56px 56px;gap:5px;pointer-events:auto}.pad button{font-size:22px;padding:0;background:rgba(245,248,239,.94);border:1px solid #fff9}.pad button.active{background:#b9d6a8}
-#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
-#hint{font-size:11px;color:white;text-shadow:0 1px 3px #000;max-width:118px;text-align:center;padding-bottom:8px}
-#start{position:absolute;inset:0;background:linear-gradient(#17291b88,#17291bcc);display:flex;align-items:center;justify-content:center;padding:22px;color:white}#start .card{max-width:390px;background:#1e3328;border-radius:20px;padding:24px;box-shadow:0 12px 40px #0006}#start h1{font-size:30px;margin:0 0 6px}#start p{line-height:1.45;color:#e0eadf}#start button{width:100%;font-size:16px;background:#d5e9bf;margin-top:10px}.small{font-size:11px;opacity:.8}
-@media(max-width:390px){#actions button{font-size:10px;padding:8px 9px}.stat b{font-size:13px}.pad{grid-template-columns:55px 55px 55px;grid-template-rows:52px 52px}}
-</style>
-</head>
-<body>
-<div id="game"></div>
-<div id="stats" class="panel"><div class="stat">GÅRDSLIV<b id="money">125 000 kr</b></div><div class="stat">DAG<b id="day">1</b></div><div class="stat">DIESEL<b id="fuel">82 %</b></div><div class="stat">FART<b id="speedometer">0 km/t</b></div></div>
-<div id="message" class="panel">Velkommen til gården! Prøv den nye traktorstyringen.</div>
-<div id="actions"><button id="sow">🌱 Så åker · 5 000 kr</button><button id="harvest">🌾 Høst · selg avling</button><button id="feed">🌾 Kjøp fôr · 2 500 kr</button><button id="next">☀️ Neste dag</button></div>
-<div id="drive"><div class="pad"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><div id="hint">Hold ▲ inne for gass. ◀ ▶ styrer. ▼ rygger.</div></div>
-<div id="start"><div class="card"><h1>🚜 Gårdsliv</h1><p><b>Norsk bondeliv – prototype 0.2</b></p><p>Test forbedret traktorstyring, mer detaljert traktor og oppgradert gårdsmiljø.</p><button id="play">START GÅRDSLIV</button><p class="small">Krever internett for å laste 3D-motoren første gang.</p></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+:root{--panel:rgba(22,39,28,.9);--line:rgba(255,255,255,.18)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bbd91;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;color:white}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px 10px;box-shadow:0 3px 14px #0003;backdrop-filter:blur(7px)}#stats{position:absolute;top:max(7px,env(safe-area-inset-top));left:7px;right:7px;display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:10px}#stats b{display:block;font-size:14px;white-space:nowrap}#brand{font-weight:900;letter-spacing:.4px;font-size:11px}#message{position:absolute;left:8px;top:62px;max-width:65%;font-size:11px;line-height:1.3}#actions{position:absolute;right:8px;top:62px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}button{border:0;border-radius:11px;padding:9px 10px;background:#f0f3e7;color:#243b2b;font-size:11px;font-weight:800;box-shadow:0 3px 8px #0003;touch-action:none}button:active,button.active{transform:scale(.96);background:#c9dfb9}#drive{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:end;justify-content:space-between;padding:0 10px;pointer-events:none}.pad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:48px 48px;gap:4px;pointer-events:auto}.pad button{font-size:20px;padding:0;background:rgba(245,248,239,.94);border:1px solid #fff9}.pad #up{grid-column:2}.pad #left{grid-column:1;grid-row:2}.pad #down{grid-column:2;grid-row:2}.pad #right{grid-column:3;grid-row:2}#hint{font-size:10px;color:white;text-shadow:0 1px 3px #000;max-width:110px;text-align:center;padding-bottom:6px}#start{position:fixed;inset:0;background:linear-gradient(#14271988,#142719d9);display:flex;align-items:center;justify-content:center;padding:20px;color:white;z-index:5}#start .card{max-width:390px;width:100%;background:#203a2a;border:1px solid #ffffff28;border-radius:20px;padding:23px;box-shadow:0 12px 40px #0007}#start h1{font-size:30px;margin:0 0 5px}#start p{line-height:1.45;color:#e2ecdc;font-size:14px}#start button{width:100%;font-size:16px;background:#d8eac8;margin-top:8px;padding:13px}.small{font-size:10px!important;opacity:.75}@media(max-width:390px){#stats{font-size:9px}#stats b{font-size:12px}.pad{grid-template-columns:49px 49px 49px;grid-template-rows:45px 45px}#actions button{font-size:10px;padding:8px}}
+</style></head><body>
+<canvas id="world"></canvas>
+<div id="hud"><div id="stats" class="panel"><div><div id="brand">GÅRDSLIV</div><b id="money">125 000 kr</b></div><div>DAG<b id="day">1</b></div><div>DIESEL<b id="fuel">82 %</b></div><div>FART<b id="speed">0 km/t</b></div></div><div id="message" class="panel">Velkommen til gården! Kjør rundt med knappene.</div><div id="actions"><button id="sow">🌱 Så åker · 5 000 kr</button><button id="harvest">🌾 Høst avling</button><button id="feed">🐑 Kjøp fôr · 2 500 kr</button><button id="next">☀️ Neste dag</button></div><div id="drive"><div class="pad"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><div id="hint">▲ Gass · ▼ Rygg<br>◀ ▶ Sving</div></div></div>
+<div id="start"><div class="card"><h1>🚜 Gårdsliv</h1><p><b>Norsk bondeliv – isometrisk 2D</b></p><p>En ny gård sett på skrå ovenfra. Kjør traktor, stell dyra, så åkeren og bygg opp gårdsøkonomien.</p><button id="play">START GÅRDSLIV</button><p class="small">Ny 2D-prototype · laget for mobil og nettleser</p></div></div>
 <script>
-(()=>{
-const game=document.getElementById('game');
-let scene,camera,renderer,tractor,wheels=[],frontWheels=[],speed=0,steer=0,day=1,money=125000,fuel=82,crop=0,feed=3,started=false,lastTime=0;
-const held={up:false,down:false,left:false,right:false};
-function mat(color,roughness=.88,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
-function box(parent,x,y,z,sx,sy,sz,color,material=null){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material||mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function cylinder(parent,x,y,z,r,h,color,rot=0,segments=20){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,segments),mat(color));m.position.set(x,y,z);m.rotation.z=rot;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function addTree(x,z,scale=1){const trunk=cylinder(scene,x,.65*scale,z,.2*scale,1.3*scale,'#62452d');const crown=new THREE.Mesh(new THREE.ConeGeometry(1.45*scale,3.6*scale,8),mat('#315d35'));crown.position.set(x,2.75*scale,z);crown.castShadow=true;scene.add(crown);const crown2=new THREE.Mesh(new THREE.ConeGeometry(1.05*scale,2.7*scale,8),mat('#3d7040'));crown2.position.set(x,3.55*scale,z);crown2.castShadow=true;scene.add(crown2)}
-function makeAnimal(x,z,color,isCow){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const body=new THREE.Mesh(new THREE.SphereGeometry(isCow?.52:.34,20,16),mat(color));body.scale.set(1,.78,1.35);body.position.y=isCow?.72:.48;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(isCow?.23:.16,16,12),mat(color));head.position.set(0,isCow?.82:.54,-.55);g.add(head);for(let i=0;i<4;i++)box(g,(i<2?-.25:.25),.25,(i%2?-.35:.35),.09,.45,.09,'#3b3025');if(isCow){const patch=new THREE.Mesh(new THREE.SphereGeometry(.22,14,12),mat('#eee9d9'));patch.position.set(.22,.76,.05);patch.scale.set(.4,.8,.8);g.add(patch);const udder=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),mat('#d9a6a1'));udder.position.set(0,.38,.32);g.add(udder)}}
-function makeWheel(parent,x,z,r,front=false){const pivot=new THREE.Group();pivot.position.set(x,r,z);parent.add(pivot);const tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.28,24),mat('#171b19'));tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);const rim=new THREE.Mesh(new THREE.CylinderGeometry(r*.52,r*.52,.295,20),mat('#9ca69a',.45,.45));rim.rotation.z=Math.PI/2;pivot.add(rim);const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.18,r*.18,.31,16),mat('#4d554c',.4,.5));hub.rotation.z=Math.PI/2;pivot.add(hub);for(let i=0;i<16;i++){const a=i*Math.PI/8;const tread=box(pivot,Math.cos(a)*r,Math.sin(a)*r,0,.13,.095,.34,'#252a25');tread.rotation.z=a}wheels.push(tire);if(front)frontWheels.push(pivot);return pivot}
-function makeTractor(){const g=new THREE.Group();scene.add(g);
- // chassis and bonnet
- box(g,0,.78,0,1.42,.38,2.25,'#26352a');box(g,0,1.02,-.32,1.28,.68,1.28,'#287b32');box(g,0,1.05,.58,1.22,.48,.72,'#2f873a');
- // bonnet grille and headlights at front (+Z)
- box(g,0,.95,1.22,.78,.4,.055,'#343d38');for(let i=-3;i<=3;i++)box(g,i*.105,.95,1.255,.025,.28,.018,'#aeb8ad');for(const s of [-1,1]){const lamp=box(g,s*.47,1.16,1.17,.19,.16,.09,'#f4e8a4');lamp.material.emissive=new THREE.Color('#66552a');box(g,s*.57,.82,1.02,.13,.12,.22,'#242b25')}
- // cab frame and windows
- box(g,0,1.75,-.35,1.03,.12,1.08,'#287b32');box(g,-.49,1.43,-.35,.09,.88,1.08,'#287b32');box(g,.49,1.43,-.35,.09,.88,1.08,'#287b32');box(g,0,1.43,-.88,1.02,.88,.09,'#287b32');
- const glass=mat('#8fc2d0',.22,.15);glass.transparent=true;glass.opacity=.55;box(g,0,1.43,.18,.92,.75,.035,'#8fc2d0',glass);box(g,0,1.43,-.82,.9,.72,.035,'#8fc2d0',glass);
- // roof, seat and exhaust
- box(g,0,2.25,-.35,1.22,.16,1.35,'#246b2e');box(g,0,1.05,-.5,.48,.12,.45,'#242b25');box(g,0,1.3,-.52,.42,.38,.14,'#292c28');cylinder(g,-.48,1.55,.72,.055,.95,'#343b35');cylinder(g,-.48,2.05,.72,.08,.12,'#202622');
- // mudguards, wheels and fenders
- for(const s of [-1,1]){const rearF=box(g,s*.76,1.08,-.64,.16,.16,1.38,'#22642b');rearF.rotation.x=.08;makeWheel(g,s*.77,-.66,.55,false);makeWheel(g,s*.73,.72,.34,true);box(g,s*.77,.82,.72,.18,.18,.6,'#246b2e')}
- // front axle and rear hitch
- box(g,0,.48,.76,1.55,.16,.22,'#3e4840');box(g,0,.52,-1.22,.48,.2,.3,'#444c43');box(g,0,.35,-1.4,.16,.35,.16,'#596258');
- return g}
-
-function makeGroundTexture(base, speckle, count=900){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);for(let i=0;i<count;i++){const x=Math.random()*512,y=Math.random()*512,r=Math.random()*2.2+.4;ctx.globalAlpha=Math.random()*.22+.04;ctx.fillStyle=speckle;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=4;return t}
-function addHill(x,z,sx,sy,sz,color){const h=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat(color));h.position.set(x,-.1-sy*.28,z);h.scale.set(sx,sy,sz);h.receiveShadow=true;scene.add(h)}
-function addCloud(x,y,z,scale=1){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const m=mat('#f5f7f1',1);for(const [a,b,c,r] of [[0,0,0,1.1],[.9,.12,0,.8],[-.85,-.05,.08,.72],[.25,.48,0,.75]]){const q=new THREE.Mesh(new THREE.SphereGeometry(r*scale,12,10),m);q.position.set(a*scale,b*scale,c*scale);g.add(q)}}
-function addPine(x,z,h=6){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,h*.22,0,.16,h*.44,'#63472e');for(let i=0;i<3;i++){const cone=new THREE.Mesh(new THREE.ConeGeometry(h*(.25-i*.035),h*.48,7),mat(i===1?'#315d3c':'#274f35'));cone.position.y=h*(.38+i*.22);cone.castShadow=true;g.add(cone)}}
-function addDeciduous(x,z,h=5){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,h*.25,0,.18,h*.5,'#67482f');for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const crown=new THREE.Mesh(new THREE.SphereGeometry(h*.19,12,10),mat(i%2?'#477943':'#56874a'));crown.position.set(Math.cos(a)*h*.13,h*.58+(i%2)*.2,Math.sin(a)*h*.13);crown.castShadow=true;g.add(crown)}}
-function addRoad(points,width,color){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],-.005,v[1])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,100,width,8,false),mat(color));mesh.rotation.x=0;mesh.scale.y=.08;mesh.receiveShadow=true;scene.add(mesh)}
-function addBarnDetails(){
- // weatherboard siding, corner trim, large sliding doors and loft details
- for(let i=0;i<13;i++){const z=-11.65+i*.58;box(scene,-4.42,2.3,z,.055,4.35,.035,'#c65b48');}
- for(const x of [-13.45,-4.55])box(scene,x,2.35,-8,.16,4.65,.18,'#eee0c8');
- box(scene,-9,1.12,-3.79,3.05,2.05,.14,'#6f3027');for(let i=0;i<7;i++)box(scene,-10.28+i*.42,1.1,-3.69,.035,1.88,.035,'#b66a53');
- box(scene,-9,3.7,-3.88,1.35,.85,.08,'#3f3028');box(scene,-9,3.7,-3.82,1.15,.65,.04,'#8eb3b5');
- for(const x of [-12.1,-5.9]){box(scene,x,3.3,-3.86,.85,.75,.08,'#402d25');box(scene,x,3.3,-3.8,.68,.58,.04,'#8eb7bd');}
- // roof seams
- for(let i=0;i<13;i++){const z=-12.3+i*.72;const a=box(scene,-11.35,5.31,z,.035,.035,5.2,'#687174');a.rotation.z=-.34;const b=box(scene,-6.65,5.31,z,.035,.035,5.2,'#687174');b.rotation.z=.34;}
+(()=>{'use strict';
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');let W=innerWidth,H=innerHeight,dpr=1;const tileW=48,tileH=24;let cam={x:0,y:0};let tractor={x:0,y:5,angle:-Math.PI/2,speed:0};let started=false,day=1,money=125000,fuel=82,crop=0,feed=3,last=0;const held={up:false,down:false,left:false,right:false};
+const iso=(x,y)=>({x:(x-y)*tileW/2,y:(x+y)*tileH/2});
+function screen(x,y,z=0){const p=iso(x-cam.x,y-cam.y);return {x:W/2+p.x,y:H*.48+p.y-z}};
+function poly(points,fill,stroke=null,lw=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+function diamond(x,y,rx,ry,fill,stroke){const p=screen(x,y);poly([{x:p.x,y:p.y-ry},{x:p.x+rx,y:p.y},{x:p.x,y:p.y+ry},{x:p.x-rx,y:p.y}],fill,stroke)}
+function line(a,b,color,w=1){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+function rounded(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+function drawGround(){ctx.fillStyle='#9fc28d';ctx.fillRect(0,0,W,H); // distant rolling hills
+ for(let i=0;i<8;i++){const x=((i*190-(cam.x-cam.y)*8)% (W+240))-100;ctx.fillStyle=['#7fa873','#8db67e','#77a16d'][i%3];ctx.beginPath();ctx.ellipse(x,100+(i%3)*24,150,65,0,0,Math.PI*2);ctx.fill()}
+ // tile field, broad pasture base
+ for(let y=-25;y<35;y++)for(let x=-30;x<35;x++){const p=screen(x,y);if(p.x<-60||p.x>W+60||p.y<-60||p.y>H+60)continue;let color=((x*13+y*7)%7===0)?'#8eb67b':'#91b77d';if(x>-13&&x<14&&y>-13&&y<13)color='#a99b79';if(x>7&&x<25&&y>-14&&y<5)color='#92764c';diamond(x,y,tileW/2,tileH/2,color,'#ffffff08')}
+ // pasture paddock and field patch
+ for(let y=9;y<17;y++)for(let x=-22;x<-4;x++)diamond(x,y,24,12,'#79a965');
+ for(let y=-13;y<5;y++)for(let x=9;x<25;x++){diamond(x,y,24,12,crop?'#7d9d48':'#8a704b');}
+ // field furrows, diagonally across field
+ for(let k=0;k<15;k++){const a=screen(9+k,-13),b=screen(9+k,4);line(a,b,crop?'#526f38':'#6e5537',2)}
+ if(crop){for(let y=-12;y<4;y+=2)for(let x=9;x<24;x+=2){const p=screen(x,y);ctx.fillStyle='#b3c95e';ctx.fillRect(p.x-2,p.y-2,4,4)}}
+ // gravel yard patch
+ for(let y=-8;y<10;y++)for(let x=-13;x<9;x++)diamond(x,y,24,12,'#b9aa8c');
+ // road winding toward lower right
+ const road=[[-1,9],[1,12],[4,15],[9,18],[15,19],[22,19]];for(let i=0;i<road.length-1;i++){const a=screen(...road[i]),b=screen(...road[i+1]);line(a,b,'#b8a98c',26);line(a,b,'#d2c3a5',21)}
 }
-function addFarmhouseDetails(){
- for(const x of [-11,-7]){box(scene,x,2,2.84,.12,1.02,.12,'#eee4d2');box(scene,x,2,2.8,1.08,.09,.1,'#eee4d2');}
- box(scene,-6.2,4.05,7.7,.7,1.35,.7,'#9a8a70');box(scene,-6.2,4.75,7.7,.85,.18,.85,'#514c45');
- box(scene,-9,1.02,2.85,1.15,2.05,.12,'#674331');box(scene,-8.7,1.1,2.77,.32,.55,.035,'#b5c5bd');
+function drawTree(x,y,type='pine',s=1){const p=screen(x,y);ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#65482f';ctx.fillRect(-3*s,-20*s,6*s,22*s);if(type==='pine'){for(let i=0;i<3;i++){poly([{x:0,y:-72*s+i*18*s},{x:-22*s+i*4*s,y:-28*s+i*12*s},{x:22*s-i*4*s,y:-28*s+i*12*s}],i%2?'#315f3c':'#3b7044','#244c32',1)}}else{ctx.fillStyle='#4e8048';ctx.beginPath();ctx.arc(0,-43*s,23*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#649450';ctx.beginPath();ctx.arc(-9*s,-53*s,13*s,0,Math.PI*2);ctx.fill()}ctx.restore()}
+function drawBuilding(x,y,w,d,h,wall,roof){const p=screen(x,y);const a=iso(w,0),b=iso(0,d),c=iso(w,d);const A={x:p.x,y:p.y},B={x:p.x+a.x,y:p.y+a.y},C={x:p.x+c.x,y:p.y+c.y},D={x:p.x+b.x,y:p.y+b.y};const z=h; // shadow
+ poly([{x:A.x+5,y:A.y+3},{x:B.x+5,y:B.y+3},{x:C.x+5,y:C.y+3},{x:D.x+5,y:D.y+3}],'#35433133');
+ const top=(q)=>({x:q.x,y:q.y-z});const At=top(A),Bt=top(B),Ct=top(C),Dt=top(D);
+ poly([D,C,Ct,Dt],'#8d3f32','#603329',1);poly([B,C,Ct,Bt],wall,'#704338',1);poly([A,B,Bt,At],wall,'#704338',1);
+ // pitched roof planes
+ const ridge1={x:(At.x+Dt.x)/2,y:(At.y+Dt.y)/2- h*.28},ridge2={x:(Bt.x+Ct.x)/2,y:(Bt.y+Ct.y)/2-h*.28};
+ poly([At,Bt,ridge2,ridge1],roof,'#443b36',1);poly([At,Dt,ridge1],shade(roof,-18),'#443b36',1);poly([Dt,Ct,ridge2,ridge1],shade(roof,10),'#443b36',1);
+ // door and window on front-facing side
+ const mid={x:(A.x+B.x)/2,y:(A.y+B.y)/2};const doorTop={x:mid.x,y:mid.y-h*.58};rounded(doorTop.x-10,doorTop.y,20,h*.58,2,'#5b3027');
+ const win={x:(B.x+C.x)/2,y:(B.y+C.y)/2-h*.64};rounded(win.x-7,win.y,14,14,2,'#a9d0d0');line({x:win.x,y:win.y},{x:win.x,y:win.y+14},'#f4e7d2',2);
 }
-
-function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#9dc0d1');scene.fog=new THREE.Fog('#9dc0d1',65,145);camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,240);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;game.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight('#e4f3ff','#586344',1.35));const sun=new THREE.DirectionalLight('#fff2d5',1.55);sun.position.set(-25,38,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
- // grass base and farmyard gravel
- const grassTex=makeGroundTexture('#668b4d','#9ab66b',1400);const grassMat=new THREE.MeshStandardMaterial({map:grassTex,roughness:1});box(scene,0,-.65,0,150,1,150,'#648b49',grassMat);
- // rolling Norwegian farmland and distant wooded ridges
- addHill(-48,-45,34,12,25,'#78965c');addHill(-8,-53,42,15,27,'#6e8d59');addHill(43,-48,38,13,26,'#829b65');addHill(68,5,30,11,32,'#718d5b');
- addHill(-50,25,27,9,30,'#78945e');
- for(let i=0;i<7;i++)addCloud(-42+i*15,22+(i%3)*3,-48-(i%2)*9,.8+(i%3)*.22);
- const yardTex=makeGroundTexture('#a99a7d','#e0d4bd',1800);const yardMat=new THREE.MeshStandardMaterial({map:yardTex,roughness:1});box(scene,-1,-.035,0,27,.13,26,'#a08e70',yardMat);
- // gravel track winding out toward the fields
- addRoad([[-1,.01,12],[2,.01,18],[8,.01,23],[15,.01,26],[25,.01,27],[38,.01,25]],1.65,'#b4a487');
- // field with crop rows
- box(scene,25,-.015,-8,36,.12,36,'#765735');for(let i=0;i<18;i++){const row=box(scene,9+i*1.9,.06,-8,.055,.035,33,'#aa8750');row.material.roughness=1}
- // barn with roof ridge and doors
- box(scene,-9,2.35,-8,9,4.8,8,'#a94334');box(scene,-9,4.95,-8,10,.28,9,'#343b3c');const roof1=box(scene,-11.4,5.28,-8,5.2,.22,9.4,'#41494a');roof1.rotation.z=-.34;const roof2=box(scene,-6.6,5.28,-8,5.2,.22,9.4,'#41494a');roof2.rotation.z=.34;
- box(scene,-9,.95,-3.91,3.2,2.1,.12,'#4b241e');box(scene,-9,2.05,-3.83,3.35,.12,.16,'#d7c9a9');
- // farmhouse and windows
- box(scene,-9,1.65,6,7,3.3,6,'#e0d3b2');box(scene,-9,3.5,6,8,.45,7,'#594338');for(const x of [-11,-7]){box(scene,x,2,2.93,.9,.9,.08,'#527c88');box(scene,x,2,2.87,1,.08,.1,'#eee6d4');box(scene,x,2,2.87,.08,1,.1,'#eee6d4')}
- addBarnDetails();addFarmhouseDetails();
- // fence and livestock enclosure
- for(let x=-22;x<=-3;x+=4)box(scene,x,.75,17,.18,1.5,.18,'#68492c');for(let z=11;z<=17;z+=3){box(scene,-22,.7,z,.18,1.4,.18,'#68492c');box(scene,-3,.7,z,.18,1.4,.18,'#68492c')}box(scene,-12,.5,11,19,.13,.13,'#89653b');box(scene,-12,1.05,11,19,.13,.13,'#89653b');
- makeAnimal(-18,14,'#f1eee2',false);makeAnimal(-12,14,'#302a24',true);makeAnimal(-7,14,'#eee8d8',true);makeAnimal(-17,10,'#f1eee2',false);
- for(let i=0;i<20;i++){const x=-46+i*4.8,z=-30-(i%3)*5;addTree(x,z,.9+(i%3)*.08)}
- // mixed tree line, hedgerows and farmyard details
- for(let i=0;i<17;i++){const x=-52+i*6.4;addPine(x,-39-(i%3)*2,5.5+(i%4)*.7)}
- for(const [x,z,h] of [[-27,-5,5],[-31,7,4.5],[19,-20,5.5],[34,-13,6],[42,8,4.8],[30,18,5]])addDeciduous(x,z,h);
- // hedges and flower patches along the yard edge
- for(let i=0;i<18;i++){const x=15+i*1.35;const hedge=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),mat(i%2?'#426c3c':'#527c43'));hedge.position.set(x,.48,12.5);hedge.scale.set(1,.7,.8);hedge.castShadow=true;scene.add(hedge)}
- for(let i=0;i<55;i++){const x=-24+Math.random()*47,z=-22+Math.random()*42;if(Math.abs(x+9)<6&&z>-13&&z<-2)continue;const flower=new THREE.Mesh(new THREE.SphereGeometry(.055,6,5),mat(['#e8d7a0','#d9b7bb','#f1eee1'][i%3]));flower.position.set(x,.18,z);scene.add(flower)}
- // small silage bales beside the field
- for(let i=0;i<5;i++){const bale=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.85,18),mat('#d7d0b8'));bale.rotation.z=Math.PI/2;bale.position.set(18+i*2.1,.58,12+(i%2)*1.5);bale.castShadow=true;scene.add(bale);const wrap=new THREE.Mesh(new THREE.CylinderGeometry(.585,.585,.12,18),mat('#e8e5d8'));wrap.rotation.z=Math.PI/2;wrap.position.copy(bale.position);wrap.position.x+=.28;scene.add(wrap)}
- // scattered grass clumps
- for(let i=0;i<65;i++){const x=((i*37)%100)-50,z=((i*53)%92)-46;if(Math.abs(x)<15&&Math.abs(z)<14)continue;const tuft=new THREE.Mesh(new THREE.ConeGeometry(.12,.45,5),mat(i%2?'#6f9b4b':'#789e50'));tuft.position.set(x,.12,z);tuft.rotation.z=(i%5)*.12;scene.add(tuft)}
- tractor=makeTractor();tractor.position.set(0,0,3);camera.position.set(0,6,13);camera.lookAt(0,1,0);window.addEventListener('resize',onResize);animate()}
-function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-function animate(now=0){requestAnimationFrame(animate);if(!scene)return;const dt=Math.min((now-lastTime)/1000||.016,.04);lastTime=now;if(started){const throttle=(held.up?1:0)-(held.down?1:0);const turn=(held.left?1:0)-(held.right?1:0);const maxSpeed=7.2;const targetSpeed=throttle*maxSpeed;const accel=throttle?3.2:2.5;speed+=THREE.MathUtils.clamp(targetSpeed-speed,-accel*dt,accel*dt);if(!throttle)speed*=Math.pow(.91,dt*60);if(Math.abs(speed)<.035)speed=0;
- steer=THREE.MathUtils.damp(steer,turn*.48,5.5,dt);frontWheels.forEach(w=>{w.rotation.y=steer});const steeringEffect=(speed/ maxSpeed);tractor.rotation.y+=steer*steeringEffect*1.65*dt;tractor.position.x+=Math.sin(tractor.rotation.y)*speed*dt;tractor.position.z+=Math.cos(tractor.rotation.y)*speed*dt;tractor.position.x=THREE.MathUtils.clamp(tractor.position.x,-48,48);tractor.position.z=THREE.MathUtils.clamp(tractor.position.z,-43,42);wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
- const behind=10.5;const target=new THREE.Vector3(tractor.position.x-Math.sin(tractor.rotation.y)*behind,6.1,tractor.position.z-Math.cos(tractor.rotation.y)*behind);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(tractor.position.x,1.1,tractor.position.z);document.getElementById('speedometer').textContent=Math.round(Math.abs(speed)*4.2)+' km/t';}
- renderer.render(scene,camera)}
-function msg(s){document.getElementById('message').textContent=s}function update(){document.getElementById('money').textContent=Math.round(money).toLocaleString('no-NO')+' kr';document.getElementById('day').textContent=day;document.getElementById('fuel').textContent=Math.round(fuel)+' %'}
-document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';started=true;msg('Hold ▲ for gass, ◀ ▶ for å svinge og ▼ for å rygge.')};
-document.getElementById('sow').onclick=()=>{if(crop===0&&money>=5000){money-=5000;crop=1;msg('Åkeren er sådd. Trykk Neste dag for å la avlingen vokse.')}else msg('Du trenger 5 000 kr og en tom åker.');update()};document.getElementById('harvest').onclick=()=>{if(crop===2){money+=18500;crop=0;msg('Avlingen er høstet og solgt: +18 500 kr!')}else msg('Avlingen er ikke moden ennå. Så først, og gå til neste dag.');update()};document.getElementById('feed').onclick=()=>{if(money>=2500){money-=2500;feed+=5;msg('Du kjøpte fôr. Fôrlager: '+feed+' enheter.')}else msg('Ikke nok penger til fôr.');update()};document.getElementById('next').onclick=()=>{day++;fuel=Math.max(0,fuel-2);money-=350;if(crop===1)crop=2;if(feed>0){feed--;msg('Ny dag. Dyra er fôret. Fôr igjen: '+feed+'. Driftskostnad 350 kr.')}else{money-=540;msg('Fôrlageret er tomt! Ekstra dyrekostnad.')}update()};
+function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function drawFence(x1,y1,x2,y2){const steps=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));for(let i=0;i<=steps;i++){const t=i/steps,p=screen(x1+(x2-x1)*t,y1+(y2-y1)*t);ctx.fillStyle='#68492e';ctx.fillRect(p.x-2,p.y-27,4,27)}for(let z of [10,19]){const a=screen(x1,y1),b=screen(x2,y2);line({x:a.x,y:a.y-z},{x:b.x,y:b.y-z},'#9b7549',3)}}
+function drawAnimal(x,y,kind,color){const p=screen(x,y);ctx.save();ctx.translate(p.x,p.y-7);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,2,13,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,-11,kind==='cow'?13:10,kind==='cow'?8:9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(9,-16,kind==='cow'?6:5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#473b31';for(let i=-1;i<=1;i+=2){ctx.fillRect(i*6-1,-5,3,9);ctx.fillRect(i*3+8,-5,3,9)}if(kind==='cow'){ctx.fillStyle='#eee8dc';ctx.beginPath();ctx.ellipse(-2,-12,5,4,-.4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d5a3a0';ctx.fillRect(-4,-4,8,3)}else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3,-18,3,0,Math.PI*2);ctx.fill()}ctx.restore()}
+function drawBale(x,y){const p=screen(x,y);ctx.save();ctx.translate(p.x,p.y-8);ctx.fillStyle='#d9d1bd';ctx.beginPath();ctx.ellipse(0,0,13,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#aaa18f';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,8,5,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+function drawTractor(){const p=screen(tractor.x,tractor.y);const heading=tractor.angle;const vx=Math.cos(heading)-Math.sin(heading),vy=(Math.cos(heading)+Math.sin(heading))*.5;const rot=Math.atan2(vy,vx);ctx.save();ctx.translate(p.x,p.y-11);ctx.rotate(rot);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,8,27,12,0,0,Math.PI*2);ctx.fill(); // tires
+ for(const side of [-1,1]){ctx.fillStyle='#202620';ctx.beginPath();ctx.ellipse(-8,side*11,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9ca99a';ctx.beginPath();ctx.ellipse(-8,side*11,8,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#202620';ctx.beginPath();ctx.ellipse(17,side*9,10,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#aab3a4';ctx.beginPath();ctx.ellipse(17,side*9,5,2.5,0,0,Math.PI*2);ctx.fill()}
+ // bonnet, chassis, cab
+ poly([{x:2,y:-9},{x:25,y:-7},{x:29,y:0},{x:25,y:8},{x:2,y:9},{x:-2,y:5},{x:-2,y:-5}],'#287c35','#174b28',1.5);poly([{x:17,y:-7},{x:27,y:-5},{x:28,y:5},{x:17,y:7}],'#b8c9bd','#315b3a',1);poly([{x:-14,y:-9},{x:7,y:-10},{x:9,y:10},{x:-14,y:9}],'#267333','#174b28',1);poly([{x:-12,y:-7},{x:5,y:-8},{x:5,y:8},{x:-12,y:7}],'#a8d0d0','#1e5b30',1);poly([{x:-12,y:-8},{x:4,y:-9},{x:4,y:-5},{x:-12,y:-4}],'#e5f0e6aa');ctx.fillStyle='#f4e8a4';ctx.fillRect(26,-5,3,3);ctx.fillRect(26,3,3,3);ctx.restore()}
+function drawWorld(){drawGround(); // trees behind the farm
+ const trees=[[-22,-18,'pine',1.3],[-18,-20,'pine',1.1],[-14,-20,'dec',1.1],[19,-19,'pine',1.4],[23,-15,'pine',1.1],[27,-11,'dec',1.2],[-26,5,'pine',1.2],[-26,10,'pine',1.1],[27,9,'dec',1.1],[30,13,'pine',1.3],[-25,20,'pine',1.4],[-19,22,'dec',1.2],[25,23,'pine',1.4],[30,22,'pine',1.2]];trees.forEach(t=>drawTree(...t));
+ // paddock fence
+ drawFence(-23,9,-5,9);drawFence(-23,9,-23,17);drawFence(-5,9,-5,17);drawFence(-23,17,-5,17);
+ // structures and details
+ drawBuilding(-14,-10,8,7,70,'#b84e3e','#454a49');drawBuilding(-12,0,6,5,51,'#e1d4b6','#59483d');
+ // barn loft vent and window
+ let bp=screen(-10,-10);ctx.fillStyle='#eedfca';ctx.fillRect(bp.x-5,bp.y-56,10,13);ctx.fillStyle='#61382d';ctx.fillRect(bp.x-4,bp.y-54,8,9);
+ // fence gates and animals
+ drawAnimal(-20,12,'sheep','#f2eee2');drawAnimal(-16,14,'sheep','#eee8dc');drawAnimal(-11,12,'cow','#ded8c8');drawAnimal(-7,14,'cow','#eee9dc');drawAnimal(-19,16,'sheep','#fff');
+ // hay bales and flower patches
+ for(let i=0;i<5;i++)drawBale(14+i*2,8+(i%2)*1.4);
+ for(let i=0;i<34;i++){const x=-20+(i*17%43),y=-5+(i*11%28),p=screen(x,y);ctx.fillStyle=['#f1d88a','#e7b8b4','#fff0d0'][i%3];ctx.fillRect(p.x,p.y-2,3,3)}
+ drawTractor();
+ // little farm sign
+ const sign=screen(-17,4);ctx.fillStyle='#60472f';ctx.fillRect(sign.x-2,sign.y-28,4,28);rounded(sign.x-20,sign.y-43,40,17,3,'#f0e4c5');ctx.fillStyle='#38533b';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText('GÅRDSLIV',sign.x,sign.y-31);
+}
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+function updateHud(){document.getElementById('money').textContent=Math.round(money).toLocaleString('no-NO')+' kr';document.getElementById('day').textContent=day;document.getElementById('fuel').textContent=Math.round(fuel)+' %'}function msg(t){document.getElementById('message').textContent=t}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000||.016,.04);last=t;if(started){const throttle=(held.up?1:0)-(held.down?1:0),turn=(held.right?1:0)-(held.left?1:0);tractor.speed+=(throttle*5-tractor.speed*1.7)*dt;if(!throttle)tractor.speed*=Math.pow(.94,dt*60);tractor.speed=Math.max(-4,Math.min(7,tractor.speed));tractor.angle+=turn*tractor.speed*.085*dt;tractor.x+=Math.cos(tractor.angle)*tractor.speed*dt;tractor.y+=Math.sin(tractor.angle)*tractor.speed*dt;tractor.x=Math.max(-28,Math.min(31,tractor.x));tractor.y=Math.max(-24,Math.min(26,tractor.y));cam.x+=(tractor.x-cam.x)*Math.min(1,dt*3);cam.y+=(tractor.y-cam.y)*Math.min(1,dt*3);document.getElementById('speed').textContent=Math.round(Math.abs(tractor.speed)*4.1)+' km/t'}drawWorld()}
 [['up','up'],['down','down'],['left','left'],['right','right']].forEach(([id,k])=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.classList.add('active');try{b.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{held[k]=false;b.classList.remove('active')}))});window.addEventListener('blur',()=>Object.keys(held).forEach(k=>held[k]=false));document.addEventListener('visibilitychange',()=>{if(document.hidden)Object.keys(held).forEach(k=>held[k]=false)});
-init();update();
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';msg('Kjør rundt på gården! ▲ gass · ▼ rygg · ◀ ▶ sving.')};document.getElementById('sow').onclick=()=>{if(!crop&&money>=5000){money-=5000;crop=1;msg('Åkeren er sådd. Gå til neste dag for å la kornet vokse.')}else msg('Åkeren er allerede sådd, eller du mangler penger.');updateHud()};document.getElementById('harvest').onclick=()=>{if(crop===2){money+=18500;crop=0;msg('Avlingen er høstet og solgt: +18 500 kr!')}else msg('Avlingen er ikke moden ennå. Så først og gå til neste dag.');updateHud()};document.getElementById('feed').onclick=()=>{if(money>=2500){money-=2500;feed+=5;msg('Du kjøpte fôr. Fôrlager: '+feed+' enheter.')}else msg('Ikke nok penger til fôr.');updateHud()};document.getElementById('next').onclick=()=>{day++;fuel=Math.max(0,fuel-2);money-=350;if(crop===1)crop=2;if(feed>0){feed--;msg('Ny dag! Dyra er fôret. Fôr igjen: '+feed+'. Driftskostnad 350 kr.')}else{money-=540;msg('Fôrlageret er tomt! Ekstra dyrekostnad.')}updateHud()};window.addEventListener('resize',resize);resize();updateHud();requestAnimationFrame(frame);
 })();
-</script>
-</body></html>
+</script></body></html>
