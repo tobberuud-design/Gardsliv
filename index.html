@@ -53,21 +53,60 @@ function makeTractor(){const g=new THREE.Group();scene.add(g);
  // front axle and rear hitch
  box(g,0,.48,.76,1.55,.16,.22,'#3e4840');box(g,0,.52,-1.22,.48,.2,.3,'#444c43');box(g,0,.35,-1.4,.16,.35,.16,'#596258');
  return g}
+
+function makeGroundTexture(base, speckle, count=900){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);for(let i=0;i<count;i++){const x=Math.random()*512,y=Math.random()*512,r=Math.random()*2.2+.4;ctx.globalAlpha=Math.random()*.22+.04;ctx.fillStyle=speckle;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=4;return t}
+function addHill(x,z,sx,sy,sz,color){const h=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat(color));h.position.set(x,-.1-sy*.28,z);h.scale.set(sx,sy,sz);h.receiveShadow=true;scene.add(h)}
+function addCloud(x,y,z,scale=1){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const m=mat('#f5f7f1',1);for(const [a,b,c,r] of [[0,0,0,1.1],[.9,.12,0,.8],[-.85,-.05,.08,.72],[.25,.48,0,.75]]){const q=new THREE.Mesh(new THREE.SphereGeometry(r*scale,12,10),m);q.position.set(a*scale,b*scale,c*scale);g.add(q)}}
+function addPine(x,z,h=6){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,h*.22,0,.16,h*.44,'#63472e');for(let i=0;i<3;i++){const cone=new THREE.Mesh(new THREE.ConeGeometry(h*(.25-i*.035),h*.48,7),mat(i===1?'#315d3c':'#274f35'));cone.position.y=h*(.38+i*.22);cone.castShadow=true;g.add(cone)}}
+function addDeciduous(x,z,h=5){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,h*.25,0,.18,h*.5,'#67482f');for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const crown=new THREE.Mesh(new THREE.SphereGeometry(h*.19,12,10),mat(i%2?'#477943':'#56874a'));crown.position.set(Math.cos(a)*h*.13,h*.58+(i%2)*.2,Math.sin(a)*h*.13);crown.castShadow=true;g.add(crown)}}
+function addRoad(points,width,color){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],-.005,v[1])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,100,width,8,false),mat(color));mesh.rotation.x=0;mesh.scale.y=.08;mesh.receiveShadow=true;scene.add(mesh)}
+function addBarnDetails(){
+ // weatherboard siding, corner trim, large sliding doors and loft details
+ for(let i=0;i<13;i++){const z=-11.65+i*.58;box(scene,-4.42,2.3,z,.055,4.35,.035,'#c65b48');}
+ for(const x of [-13.45,-4.55])box(scene,x,2.35,-8,.16,4.65,.18,'#eee0c8');
+ box(scene,-9,1.12,-3.79,3.05,2.05,.14,'#6f3027');for(let i=0;i<7;i++)box(scene,-10.28+i*.42,1.1,-3.69,.035,1.88,.035,'#b66a53');
+ box(scene,-9,3.7,-3.88,1.35,.85,.08,'#3f3028');box(scene,-9,3.7,-3.82,1.15,.65,.04,'#8eb3b5');
+ for(const x of [-12.1,-5.9]){box(scene,x,3.3,-3.86,.85,.75,.08,'#402d25');box(scene,x,3.3,-3.8,.68,.58,.04,'#8eb7bd');}
+ // roof seams
+ for(let i=0;i<13;i++){const z=-12.3+i*.72;const a=box(scene,-11.35,5.31,z,.035,.035,5.2,'#687174');a.rotation.z=-.34;const b=box(scene,-6.65,5.31,z,.035,.035,5.2,'#687174');b.rotation.z=.34;}
+}
+function addFarmhouseDetails(){
+ for(const x of [-11,-7]){box(scene,x,2,2.84,.12,1.02,.12,'#eee4d2');box(scene,x,2,2.8,1.08,.09,.1,'#eee4d2');}
+ box(scene,-6.2,4.05,7.7,.7,1.35,.7,'#9a8a70');box(scene,-6.2,4.75,7.7,.85,.18,.85,'#514c45');
+ box(scene,-9,1.02,2.85,1.15,2.05,.12,'#674331');box(scene,-8.7,1.1,2.77,.32,.55,.035,'#b5c5bd');
+}
+
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#9dc0d1');scene.fog=new THREE.Fog('#9dc0d1',65,145);camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,240);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;game.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight('#e4f3ff','#586344',1.35));const sun=new THREE.DirectionalLight('#fff2d5',1.55);sun.position.set(-25,38,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
  // grass base and farmyard gravel
- box(scene,0,-.65,0,120,1,120,'#648b49');box(scene,-1,-.035,0,26,.13,25,'#a08e70');
+ const grassTex=makeGroundTexture('#668b4d','#9ab66b',1400);const grassMat=new THREE.MeshStandardMaterial({map:grassTex,roughness:1});box(scene,0,-.65,0,150,1,150,'#648b49',grassMat);
+ // rolling Norwegian farmland and distant wooded ridges
+ addHill(-48,-45,34,12,25,'#78965c');addHill(-8,-53,42,15,27,'#6e8d59');addHill(43,-48,38,13,26,'#829b65');addHill(68,5,30,11,32,'#718d5b');
+ addHill(-50,25,27,9,30,'#78945e');
+ for(let i=0;i<7;i++)addCloud(-42+i*15,22+(i%3)*3,-48-(i%2)*9,.8+(i%3)*.22);
+ const yardTex=makeGroundTexture('#a99a7d','#e0d4bd',1800);const yardMat=new THREE.MeshStandardMaterial({map:yardTex,roughness:1});box(scene,-1,-.035,0,27,.13,26,'#a08e70',yardMat);
+ // gravel track winding out toward the fields
+ addRoad([[-1,.01,12],[2,.01,18],[8,.01,23],[15,.01,26],[25,.01,27],[38,.01,25]],1.65,'#b4a487');
  // field with crop rows
  box(scene,25,-.015,-8,36,.12,36,'#765735');for(let i=0;i<18;i++){const row=box(scene,9+i*1.9,.06,-8,.055,.035,33,'#aa8750');row.material.roughness=1}
  // barn with roof ridge and doors
- box(scene,-9,2.35,-8,9,4.8,8,'#9c3027');box(scene,-9,4.95,-8,10,.28,9,'#343b3c');const roof1=box(scene,-11.4,5.28,-8,5.2,.22,9.4,'#41494a');roof1.rotation.z=-.34;const roof2=box(scene,-6.6,5.28,-8,5.2,.22,9.4,'#41494a');roof2.rotation.z=.34;
+ box(scene,-9,2.35,-8,9,4.8,8,'#a94334');box(scene,-9,4.95,-8,10,.28,9,'#343b3c');const roof1=box(scene,-11.4,5.28,-8,5.2,.22,9.4,'#41494a');roof1.rotation.z=-.34;const roof2=box(scene,-6.6,5.28,-8,5.2,.22,9.4,'#41494a');roof2.rotation.z=.34;
  box(scene,-9,.95,-3.91,3.2,2.1,.12,'#4b241e');box(scene,-9,2.05,-3.83,3.35,.12,.16,'#d7c9a9');
  // farmhouse and windows
  box(scene,-9,1.65,6,7,3.3,6,'#e0d3b2');box(scene,-9,3.5,6,8,.45,7,'#594338');for(const x of [-11,-7]){box(scene,x,2,2.93,.9,.9,.08,'#527c88');box(scene,x,2,2.87,1,.08,.1,'#eee6d4');box(scene,x,2,2.87,.08,1,.1,'#eee6d4')}
+ addBarnDetails();addFarmhouseDetails();
  // fence and livestock enclosure
  for(let x=-22;x<=-3;x+=4)box(scene,x,.75,17,.18,1.5,.18,'#68492c');for(let z=11;z<=17;z+=3){box(scene,-22,.7,z,.18,1.4,.18,'#68492c');box(scene,-3,.7,z,.18,1.4,.18,'#68492c')}box(scene,-12,.5,11,19,.13,.13,'#89653b');box(scene,-12,1.05,11,19,.13,.13,'#89653b');
  makeAnimal(-18,14,'#f1eee2',false);makeAnimal(-12,14,'#302a24',true);makeAnimal(-7,14,'#eee8d8',true);makeAnimal(-17,10,'#f1eee2',false);
  for(let i=0;i<20;i++){const x=-46+i*4.8,z=-30-(i%3)*5;addTree(x,z,.9+(i%3)*.08)}
+ // mixed tree line, hedgerows and farmyard details
+ for(let i=0;i<17;i++){const x=-52+i*6.4;addPine(x,-39-(i%3)*2,5.5+(i%4)*.7)}
+ for(const [x,z,h] of [[-27,-5,5],[-31,7,4.5],[19,-20,5.5],[34,-13,6],[42,8,4.8],[30,18,5]])addDeciduous(x,z,h);
+ // hedges and flower patches along the yard edge
+ for(let i=0;i<18;i++){const x=15+i*1.35;const hedge=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),mat(i%2?'#426c3c':'#527c43'));hedge.position.set(x,.48,12.5);hedge.scale.set(1,.7,.8);hedge.castShadow=true;scene.add(hedge)}
+ for(let i=0;i<55;i++){const x=-24+Math.random()*47,z=-22+Math.random()*42;if(Math.abs(x+9)<6&&z>-13&&z<-2)continue;const flower=new THREE.Mesh(new THREE.SphereGeometry(.055,6,5),mat(['#e8d7a0','#d9b7bb','#f1eee1'][i%3]));flower.position.set(x,.18,z);scene.add(flower)}
+ // small silage bales beside the field
+ for(let i=0;i<5;i++){const bale=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.85,18),mat('#d7d0b8'));bale.rotation.z=Math.PI/2;bale.position.set(18+i*2.1,.58,12+(i%2)*1.5);bale.castShadow=true;scene.add(bale);const wrap=new THREE.Mesh(new THREE.CylinderGeometry(.585,.585,.12,18),mat('#e8e5d8'));wrap.rotation.z=Math.PI/2;wrap.position.copy(bale.position);wrap.position.x+=.28;scene.add(wrap)}
  // scattered grass clumps
  for(let i=0;i<65;i++){const x=((i*37)%100)-50,z=((i*53)%92)-46;if(Math.abs(x)<15&&Math.abs(z)<14)continue;const tuft=new THREE.Mesh(new THREE.ConeGeometry(.12,.45,5),mat(i%2?'#6f9b4b':'#789e50'));tuft.position.set(x,.12,z);tuft.rotation.z=(i%5)*.12;scene.add(tuft)}
  tractor=makeTractor();tractor.position.set(0,0,3);camera.position.set(0,6,13);camera.lookAt(0,1,0);window.addEventListener('resize',onResize);animate()}
