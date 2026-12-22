@@ -89,7 +89,48 @@ function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(25
 function drawFence(x1,y1,x2,y2){const steps=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));for(let i=0;i<=steps;i++){const t=i/steps,p=screen(x1+(x2-x1)*t,y1+(y2-y1)*t);ctx.fillStyle='#68492e';ctx.fillRect(p.x-2,p.y-27,4,27)}for(let z of [10,19]){const a=screen(x1,y1),b=screen(x2,y2);line({x:a.x,y:a.y-z},{x:b.x,y:b.y-z},'#9b7549',3)}}
 function drawAnimal(x,y,kind,color){const p=screen(x,y);ctx.save();ctx.translate(p.x,p.y-7);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,2,13,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,-11,kind==='cow'?13:10,kind==='cow'?8:9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(9,-16,kind==='cow'?6:5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#473b31';for(let i=-1;i<=1;i+=2){ctx.fillRect(i*6-1,-5,3,9);ctx.fillRect(i*3+8,-5,3,9)}if(kind==='cow'){ctx.fillStyle='#eee8dc';ctx.beginPath();ctx.ellipse(-2,-12,5,4,-.4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d5a3a0';ctx.fillRect(-4,-4,8,3)}else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3,-18,3,0,Math.PI*2);ctx.fill()}ctx.restore()}
 function drawBale(x,y){const p=screen(x,y);ctx.save();ctx.translate(p.x,p.y-8);ctx.fillStyle='#d9d1bd';ctx.beginPath();ctx.ellipse(0,0,13,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#aaa18f';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,8,5,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
-function drawImplement(){if(activeTool==='none')return;const bx=tractor.x-Math.cos(tractor.angle)*3.5,by=tractor.y-Math.sin(tractor.angle)*3.5,p=screen(bx,by);const vx=Math.cos(tractor.angle)-Math.sin(tractor.angle),vy=(Math.cos(tractor.angle)+Math.sin(tractor.angle))*.5,rot=Math.atan2(vy,vx);ctx.save();ctx.translate(p.x,p.y-5);ctx.rotate(rot);ctx.scale(1.45,1.45);ctx.fillStyle='#30362d';ctx.strokeStyle='#1d261d';ctx.lineWidth=2;if(activeTool==='plow'){ctx.fillStyle='#343d3b';ctx.fillRect(-9,-13,17,26);for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-4,i*7);ctx.lineTo(-12,i*7+3);ctx.lineTo(-12,i*7+8);ctx.stroke()}}else if(activeTool==='harrow'){ctx.fillStyle='#8d9690';ctx.fillRect(-13,-12,26,24);ctx.strokeStyle='#303a32';ctx.lineWidth=2;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*5,-12);ctx.lineTo(i*5+2,12);ctx.stroke()}ctx.fillStyle='#252c25';ctx.fillRect(-15,-3,30,5)}else if(activeTool==='seeder'){ctx.fillStyle='#b5b9a8';ctx.fillRect(-8,-15,15,30);ctx.fillStyle='#a43d2f';ctx.fillRect(-7,-13,13,26);ctx.strokeStyle='#242b24';for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-11,i*8);ctx.lineTo(10,i*8);ctx.stroke()}}else{ctx.fillStyle='#d3a92e';ctx.fillRect(-10,-18,18,36);ctx.fillStyle='#333';for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(9,i*7,2,0,Math.PI*2);ctx.fill()}}ctx.restore()}
+function drawImplement(){
+ if(activeTool==='none')return;
+ // Fest redskapet i trepunktfestet bak traktoren. Posisjonen beregnes i
+ // skjermpiksler fra samme rotasjon som traktoren, ikke flere verdensenheter bak.
+ const tractorPos=screen(tractor.x,tractor.y);
+ const vx=Math.cos(tractor.angle)-Math.sin(tractor.angle);
+ const vy=(Math.cos(tractor.angle)+Math.sin(tractor.angle))*.5;
+ const rot=Math.atan2(vy,vx);
+ const hitchDistance=27;
+ const px=tractorPos.x-Math.cos(rot)*hitchDistance;
+ const py=tractorPos.y-11-Math.sin(rot)*hitchDistance;
+ ctx.save();
+ ctx.translate(px,py);
+ ctx.rotate(rot);
+ ctx.scale(1.15,1.15);
+ ctx.fillStyle='#30362d';
+ ctx.strokeStyle='#1d261d';
+ ctx.lineWidth=2;
+ // Trekkstenger fra traktorens bakende til redskapet – synlig fysisk kobling.
+ ctx.strokeStyle='#202820';
+ ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(27,0);ctx.stroke();
+ ctx.lineWidth=1.5;
+ if(activeTool==='plow'){
+   ctx.fillStyle='#343d3b';ctx.fillRect(-2,-14,15,28);
+   for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(2,i*8);ctx.lineTo(-9,i*8+3);ctx.lineTo(-9,i*8+8);ctx.stroke()}
+ }else if(activeTool==='harrow'){
+   ctx.fillStyle='#8d9690';ctx.fillRect(-7,-14,22,28);
+   ctx.strokeStyle='#303a32';ctx.lineWidth=2;
+   for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(-6,i*5);ctx.lineTo(14,i*5+1);ctx.stroke()}
+   ctx.fillStyle='#252c25';ctx.fillRect(-9,-3,26,5);
+ }else if(activeTool==='seeder'){
+   ctx.fillStyle='#b5b9a8';ctx.fillRect(-5,-15,19,30);
+   ctx.fillStyle='#a43d2f';ctx.fillRect(-3,-13,15,26);
+   ctx.strokeStyle='#242b24';
+   for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(-7,i*8);ctx.lineTo(16,i*8);ctx.stroke()}
+ }else{
+   ctx.fillStyle='#d3a92e';ctx.fillRect(-5,-17,19,34);
+   ctx.fillStyle='#333';for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(14,i*7,2,0,Math.PI*2);ctx.fill()}
+ }
+ ctx.restore();
+}
 function inField(x,y){return x>=8&&x<25&&y>=-14&&y<5}
 function applyFieldWork(x,y){if(!inField(x,y)||activeTool==='none')return;const gx=Math.floor(x),gy=Math.floor(y),key=gx+','+gy,old=fieldTiles[key]||0;if(activeTool==='plow'&&old===0){fieldTiles[key]=1;workedTiles++}else if(activeTool==='harrow'&&old===1){fieldTiles[key]=2;workedTiles++}else if(activeTool==='seeder'&&old===2){fieldTiles[key]=3;workedTiles++}else if(activeTool==='harvester'&&old===4){delete fieldTiles[key];workedTiles++;harvestedTiles++}if(questStep===1&&fieldCount(1)>=18)rewardQuest();if(questStep===2&&fieldCount(3)>=18)rewardQuest();if(questStep===4&&harvestedTiles>=18)rewardQuest()}
 function fieldCount(state){return Object.values(fieldTiles).filter(v=>v===state).length}
