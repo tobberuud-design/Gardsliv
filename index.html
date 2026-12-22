@@ -4,23 +4,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#243b2b"><title>Gårdsliv – Norsk bondespill</title>
 <style>
-:root{--panel:rgba(22,39,28,.9);--line:rgba(255,255,255,.18)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bbd91;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;color:white}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px 10px;box-shadow:0 3px 14px #0003;backdrop-filter:blur(7px)}#stats{position:absolute;top:max(7px,env(safe-area-inset-top));left:7px;right:7px;display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:10px}#stats b{display:block;font-size:14px;white-space:nowrap}#brand{font-weight:900;letter-spacing:.4px;font-size:11px}#message{position:absolute;left:8px;top:62px;max-width:65%;font-size:11px;line-height:1.3}#actions{position:absolute;right:8px;top:62px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}button{border:0;border-radius:11px;padding:9px 10px;background:#f0f3e7;color:#243b2b;font-size:11px;font-weight:800;box-shadow:0 3px 8px #0003;touch-action:none}button:active,button.active{transform:scale(.96);background:#c9dfb9}#drive{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:end;justify-content:space-between;padding:0 10px;pointer-events:none}.pad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:48px 48px;gap:4px;pointer-events:auto}.pad button{font-size:20px;padding:0;background:rgba(245,248,239,.94);border:1px solid #fff9}.pad #up{grid-column:2}.pad #left{grid-column:1;grid-row:2}.pad #down{grid-column:2;grid-row:2}.pad #right{grid-column:3;grid-row:2}#hint{font-size:10px;color:white;text-shadow:0 1px 3px #000;max-width:110px;text-align:center;padding-bottom:6px}#start{position:fixed;inset:0;background:linear-gradient(#14271988,#142719d9);display:flex;align-items:center;justify-content:center;padding:20px;color:white;z-index:5}#start .card{max-width:390px;width:100%;background:#203a2a;border:1px solid #ffffff28;border-radius:20px;padding:23px;box-shadow:0 12px 40px #0007}#start h1{font-size:30px;margin:0 0 5px}#start p{line-height:1.45;color:#e2ecdc;font-size:14px}#start button{width:100%;font-size:16px;background:#d8eac8;margin-top:8px;padding:13px}.small{font-size:10px!important;opacity:.75}@media(max-width:390px){#stats{font-size:9px}#stats b{font-size:12px}.pad{grid-template-columns:49px 49px 49px;grid-template-rows:45px 45px}#actions button{font-size:10px;padding:8px}}
+:root{--panel:rgba(22,39,28,.9);--line:rgba(255,255,255,.18)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bbd91;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;color:white}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px 10px;box-shadow:0 3px 14px #0003;backdrop-filter:blur(7px)}#stats{position:absolute;top:max(7px,env(safe-area-inset-top));left:7px;right:7px;display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:10px}#stats b{display:block;font-size:14px;white-space:nowrap}#brand{font-weight:900;letter-spacing:.4px;font-size:11px}#message{position:absolute;left:8px;top:62px;max-width:65%;font-size:11px;line-height:1.3}#actions{position:absolute;right:8px;top:62px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#tasks{position:fixed;inset:0;z-index:8;background:#07130dcc;display:none;align-items:center;justify-content:center;padding:18px;color:#fff;pointer-events:auto}
+#tasks .taskcard{width:min(420px,100%);max-height:82vh;overflow:auto;background:#203a2a;border:1px solid #ffffff35;border-radius:18px;padding:18px;box-shadow:0 12px 40px #0008}
+#tasks h2{margin:0 0 6px;font-size:23px}#tasks p{font-size:13px;line-height:1.4;color:#e0eadb}
+.taskrow{padding:10px 0;border-bottom:1px solid #ffffff22;font-size:13px;line-height:1.4}
+.taskrow.active{color:#fff4b5;font-weight:800}.taskrow.done{color:#b9e6a8}
+#tasks .close{width:100%;margin-top:12px;font-size:14px}
+button{border:0;border-radius:11px;padding:9px 10px;background:#f0f3e7;color:#243b2b;font-size:11px;font-weight:800;box-shadow:0 3px 8px #0003;touch-action:none}button:active,button.active{transform:scale(.96);background:#c9dfb9}#drive{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;display:flex;align-items:end;justify-content:space-between;padding:0 10px;pointer-events:none}.pad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:48px 48px;gap:4px;pointer-events:auto}.pad button{font-size:20px;padding:0;background:rgba(245,248,239,.94);border:1px solid #fff9}.pad #up{grid-column:2}.pad #left{grid-column:1;grid-row:2}.pad #down{grid-column:2;grid-row:2}.pad #right{grid-column:3;grid-row:2}#hint{font-size:10px;color:white;text-shadow:0 1px 3px #000;max-width:110px;text-align:center;padding-bottom:6px}#start{position:fixed;inset:0;background:linear-gradient(#14271988,#142719d9);display:flex;align-items:center;justify-content:center;padding:20px;color:white;z-index:5}#start .card{max-width:390px;width:100%;background:#203a2a;border:1px solid #ffffff28;border-radius:20px;padding:23px;box-shadow:0 12px 40px #0007}#start h1{font-size:30px;margin:0 0 5px}#start p{line-height:1.45;color:#e2ecdc;font-size:14px}#start button{width:100%;font-size:16px;background:#d8eac8;margin-top:8px;padding:13px}.small{font-size:10px!important;opacity:.75}@media(max-width:390px){#stats{font-size:9px}#stats b{font-size:12px}.pad{grid-template-columns:49px 49px 49px;grid-template-rows:45px 45px}#actions button{font-size:10px;padding:8px}}
 </style></head><body>
 <canvas id="world"></canvas>
-<div id="hud"><div id="stats" class="panel"><div><div id="brand">GÅRDSLIV</div><b id="money">125 000 kr</b></div><div>DAG<b id="day">1</b></div><div>DIESEL<b id="fuel">82 %</b></div><div>FART<b id="speed">0 km/t</b></div></div><div id="message" class="panel">Velkommen til gården! Kjør rundt med knappene.</div><div id="actions"><button id="sow">🌱 Så åker · 5 000 kr</button><button id="harvest">🌾 Høst avling</button><button id="feed">🐑 Kjøp fôr · 2 500 kr</button><button id="next">☀️ Neste dag</button></div><div id="drive"><div class="pad"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><div id="hint">▲ Gass · ▼ Rygg<br>◀ ▶ Sving</div></div></div>
+<div id="hud"><div id="stats" class="panel"><div><div id="brand">GÅRDSLIV</div><b id="money">125 000 kr</b></div><div>DAG<b id="day">1</b></div><div>DIESEL<b id="fuel">82 %</b></div><div>FART<b id="speed">0 km/t</b></div></div><div id="message" class="panel">Velkommen til gården! Kjør rundt med knappene.</div><div id="actions"><button id="quest">📋 Oppgaver</button><button id="plow">🚜 Pløy jordet</button><button id="sow">🌱 Så åker · 5 000 kr</button><button id="harvest">🌾 Høst avling</button><button id="feed">🌾 Kjøp fôr · 2 500 kr</button><button id="feedAnimals">🐑 Fôr dyra</button><button id="next">☀️ Neste dag</button></div><div id="drive"><div class="pad"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><div id="hint">▲ Gass · ▼ Rygg<br>◀ ▶ Sving</div></div></div>
+<div id="tasks"><div class="taskcard"><h2>📋 Oppslagstavla</h2><p>Gjør ekte gårdsarbeid for å tjene penger og bygge opp gården.</p><div id="tasklist"></div><p id="taskreward"></p><button class="close" id="closeTasks">Lukk oppslagstavla</button></div></div>
 <div id="start"><div class="card"><h1>🚜 Gårdsliv</h1><p><b>Norsk bondeliv – isometrisk 2D</b></p><p>En ny gård sett på skrå ovenfra. Kjør traktor, stell dyra, så åkeren og bygg opp gårdsøkonomien.</p><button id="play">START GÅRDSLIV</button><p class="small">Ny 2D-prototype · laget for mobil og nettleser</p></div></div>
 <script>
 (()=>{'use strict';
-const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');let W=innerWidth,H=innerHeight,dpr=1;const tileW=48,tileH=24;let cam={x:0,y:0};let tractor={x:0,y:5,angle:-Math.PI/2,speed:0};let started=false,day=1,money=125000,fuel=82,crop=0,feed=3,last=0;const held={up:false,down:false,left:false,right:false};
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');let W=innerWidth,H=innerHeight,dpr=1;const tileW=48,tileH=24;let cam={x:0,y:0};let tractor={x:0,y:5,angle:-Math.PI/2,speed:0};let started=false,day=1,money=125000,fuel=82,crop=0,feed=3,last=0,plowed=false,animalsFed=false,questStep=0;const held={up:false,down:false,left:false,right:false};
 // Kollisjonssoner: traktoren skal ikke kunne kjøre gjennom trær, hus, låve eller gjerder.
 const treeBlocks=[[-22,-18,1.0],[-18,-20,.9],[-14,-20,.9],[19,-19,1.05],[23,-15,.9],[27,-11,.9],[-26,5,.9],[-26,10,.9],[27,9,.9],[30,13,1.0],[-25,20,1.0],[-19,22,.9],[25,23,1.0],[30,22,.9]];
 const buildingBlocks=[{x:-14,y:-10,w:8,d:7},{x:-12,y:0,w:6,d:5}];
-// Åser i spillområdet. De er faktiske terrenghindringer, ikke bare pynt i bakgrunnen.
-const hills=[
- {x:-24,y:-13,rx:4.2,ry:3.2},{x:2,y:-20,rx:5.2,ry:3.8},
- {x:27,y:-5,rx:4.4,ry:3.4},{x:-27,y:16,rx:3.8,ry:3.1},
- {x:18,y:25,rx:5.0,ry:3.8}
-];
 function blocked(x,y){
   // Litt ekstra klaring rundt trærne, så også trekronene oppleves som hindringer.
   for(const [tx,ty,r] of treeBlocks) if(Math.hypot(x-tx,y-ty)<r) return true;
@@ -31,22 +33,6 @@ function blocked(x,y){
   if(y>=9&&y<=17&&(near(x,-23)||near(x,-5))) return true;
   return false;
 }
-// Myk terrenghøyde: traktoren kan kjøre over åsene i stedet for å møte usynlige vegger.
-function terrainHeight(x,y){
- let z=0;
- for(const h of hills){
-   const dx=(x-h.x)/h.rx,dy=(y-h.y)/h.ry;
-   const r=dx*dx+dy*dy;
-   z+=34*Math.exp(-r*1.35);
- }
- return z;
-}
-function terrainSlope(x,y){
- const e=.18;
- const dx=(terrainHeight(x+e,y)-terrainHeight(x-e,y))/(2*e);
- const dy=(terrainHeight(x,y+e)-terrainHeight(x,y-e))/(2*e);
- return Math.hypot(dx,dy);
-}
 const iso=(x,y)=>({x:(x-y)*tileW/2,y:(x+y)*tileH/2});
 function screen(x,y,z=0){const p=iso(x-cam.x,y-cam.y);return {x:W/2+p.x,y:H*.48+p.y-z}};
 function poly(points,fill,stroke=null,lw=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
@@ -55,19 +41,6 @@ function line(a,b,color,w=1){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,
 function rounded(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
 function drawGround(){ctx.fillStyle='#9fc28d';ctx.fillRect(0,0,W,H); // distant rolling hills
  for(let i=0;i<8;i++){const x=((i*190-(cam.x-cam.y)*8)% (W+240))-100;ctx.fillStyle=['#7fa873','#8db67e','#77a16d'][i%3];ctx.beginPath();ctx.ellipse(x,100+(i%3)*24,150,65,0,0,Math.PI*2);ctx.fill()}
- // Åser i terrenget: lagdelte skråninger og lysere topper gir synlig høyde.
- for(const h of hills){
-   const rings=[{scale:1.55,fill:'#769c68',z:0},{scale:1.30,fill:'#86ad73',z:1},{scale:1.08,fill:'#a1bd83',z:4},{scale:.78,fill:'#b6c98e',z:8}];
-   for(const ring of rings){
-     const pts=[];
-     for(let k=0;k<36;k++){const a=k*Math.PI*2/36;pts.push(screen(h.x+Math.cos(a)*h.rx*ring.scale,h.y+Math.sin(a)*h.ry*ring.scale,ring.z));}
-     poly(pts,ring.fill,'#668b59',1);
-   }
-   const crest=screen(h.x-.25,h.y-.35,10);
-   ctx.fillStyle='#d0d9a088';ctx.beginPath();ctx.ellipse(crest.x,crest.y,h.rx*1.35,h.ry*.78,-.18,0,Math.PI*2);ctx.fill();
-   const foot=screen(h.x+.7,h.y+1.0);
-   ctx.fillStyle='#526f4b33';ctx.beginPath();ctx.ellipse(foot.x,foot.y,h.rx*2.1,h.ry*1.2,.15,0,Math.PI*2);ctx.fill();
- }
  // tile field, broad pasture base
  for(let y=-25;y<35;y++)for(let x=-30;x<35;x++){const p=screen(x,y);if(p.x<-60||p.x>W+60||p.y<-60||p.y>H+60)continue;let color=((x*13+y*7)%7===0)?'#8eb67b':'#91b77d';if(x>-13&&x<14&&y>-13&&y<13)color='#a99b79';if(x>7&&x<25&&y>-14&&y<5)color='#92764c';diamond(x,y,tileW/2,tileH/2,color,'#ffffff08')}
  // små fargevariasjoner i graset gir bakken mer liv og mindre rutete uttrykk
@@ -119,7 +92,7 @@ function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(25
 function drawFence(x1,y1,x2,y2){const steps=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));for(let i=0;i<=steps;i++){const t=i/steps,p=screen(x1+(x2-x1)*t,y1+(y2-y1)*t);ctx.fillStyle='#68492e';ctx.fillRect(p.x-2,p.y-27,4,27)}for(let z of [10,19]){const a=screen(x1,y1),b=screen(x2,y2);line({x:a.x,y:a.y-z},{x:b.x,y:b.y-z},'#9b7549',3)}}
 function drawAnimal(x,y,kind,color){const p=screen(x,y);ctx.save();ctx.translate(p.x,p.y-7);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,2,13,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,-11,kind==='cow'?13:10,kind==='cow'?8:9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(9,-16,kind==='cow'?6:5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#473b31';for(let i=-1;i<=1;i+=2){ctx.fillRect(i*6-1,-5,3,9);ctx.fillRect(i*3+8,-5,3,9)}if(kind==='cow'){ctx.fillStyle='#eee8dc';ctx.beginPath();ctx.ellipse(-2,-12,5,4,-.4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d5a3a0';ctx.fillRect(-4,-4,8,3)}else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3,-18,3,0,Math.PI*2);ctx.fill()}ctx.restore()}
 function drawBale(x,y){const p=screen(x,y);ctx.save();ctx.translate(p.x,p.y-8);ctx.fillStyle='#d9d1bd';ctx.beginPath();ctx.ellipse(0,0,13,8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#aaa18f';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,8,5,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
-function drawTractor(){const p=screen(tractor.x,tractor.y,terrainHeight(tractor.x,tractor.y));const heading=tractor.angle;const vx=Math.cos(heading)-Math.sin(heading),vy=(Math.cos(heading)+Math.sin(heading))*.5;const rot=Math.atan2(vy,vx);ctx.save();ctx.translate(p.x,p.y-11);ctx.rotate(rot);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,8,27,12,0,0,Math.PI*2);ctx.fill(); // tires
+function drawTractor(){const p=screen(tractor.x,tractor.y);const heading=tractor.angle;const vx=Math.cos(heading)-Math.sin(heading),vy=(Math.cos(heading)+Math.sin(heading))*.5;const rot=Math.atan2(vy,vx);ctx.save();ctx.translate(p.x,p.y-11);ctx.rotate(rot);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,8,27,12,0,0,Math.PI*2);ctx.fill(); // tires
  for(const side of [-1,1]){ctx.fillStyle='#202620';ctx.beginPath();ctx.ellipse(-8,side*11,17,7,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#566052';ctx.lineWidth=1.5;for(let t=-2;t<=2;t++){ctx.beginPath();ctx.moveTo(-8+t*5,side*16);ctx.lineTo(-8+t*5,side*6);ctx.stroke()}ctx.fillStyle='#9ca99a';ctx.beginPath();ctx.ellipse(-8,side*11,8,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#202620';ctx.beginPath();ctx.ellipse(17,side*9,10,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#aab3a4';ctx.beginPath();ctx.ellipse(17,side*9,5,2.5,0,0,Math.PI*2);ctx.fill()}
  // bonnet, chassis, cab
  ctx.fillStyle='#555d50';ctx.fillRect(-19,-2,5,4);ctx.fillRect(-22,-1,4,2);ctx.fillStyle='#343b32';ctx.fillRect(20,-2,3,4);
@@ -166,23 +139,80 @@ function drawWorld(){drawGround(); // trees behind the farm
 }
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 function updateHud(){document.getElementById('money').textContent=Math.round(money).toLocaleString('no-NO')+' kr';document.getElementById('day').textContent=day;document.getElementById('fuel').textContent=Math.round(fuel)+' %'}function msg(t){document.getElementById('message').textContent=t}
-function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000||.016,.04);last=t;if(started){const throttle=(held.up?1:0)-(held.down?1:0),turn=(held.right?1:0)-(held.left?1:0);const slopeNow=terrainSlope(tractor.x,tractor.y);
- const uphill=Math.max(0,(terrainHeight(tractor.x+Math.cos(tractor.angle)*.25,tractor.y+Math.sin(tractor.angle)*.25)-terrainHeight(tractor.x,tractor.y)))*Math.sign(throttle||1);
- const hillPower=Math.max(.48,1-slopeNow*.018-Math.max(0,uphill)*.012);
- tractor.speed+=(throttle*5*hillPower-tractor.speed*(1.7+slopeNow*.025))*dt;
- if(!throttle)tractor.speed*=Math.pow(.94,dt*60);
- tractor.speed=Math.max(-4,Math.min(7,tractor.speed));tractor.angle+=turn*(.28+Math.min(1,Math.abs(tractor.speed)/4)*.20)*Math.sign(tractor.speed||1)*dt;
+const quests=[
+ {title:'Kjør til jordet',desc:'Kjør traktoren bort til jordet på østsiden av gården.',reward:1500},
+ {title:'Pløy jordet',desc:'Stans ved jordet og trykk «Pløy jordet».',reward:2500},
+ {title:'Så korn',desc:'Så jordet med såknappen mens du er ved jordet.',reward:2500},
+ {title:'Vent på vekst',desc:'Trykk «Neste dag» slik at kornet får vokse.',reward:1500},
+ {title:'Høst avlingen',desc:'Kjør tilbake til jordet og høst det modne kornet.',reward:4000},
+ {title:'Kjøp dyrefôr',desc:'Kjøp en ny forsyning fôr til dyra.',reward:1000},
+ {title:'Kjør til dyra',desc:'Kjør bort til innhegningen på vestsiden av gården.',reward:1500},
+ {title:'Fôr dyra',desc:'Stans ved innhegningen og gi sauene og kyrne fôr.',reward:3000}
+];
+function nearField(){return Math.hypot(tractor.x-17,tractor.y+4)<5.5}
+function nearAnimals(){return Math.hypot(tractor.x+14,tractor.y-13)<6}
+function rewardQuest(){
+ const q=quests[questStep];if(!q)return;
+ money+=q.reward;questStep++;msg('Oppdrag fullført: '+q.title+' · +'+q.reward.toLocaleString('no-NO')+' kr!');
+ updateHud();renderTasks();
+}
+function renderTasks(){
+ const list=document.getElementById('tasklist');
+ list.innerHTML=quests.map((q,i)=>'<div class="taskrow '+(i<questStep?'done':i===questStep?'active':'')+'">'+(i<questStep?'✓':i===questStep?'▶':'○')+' <b>'+q.title+'</b><br>'+q.desc+'<br><small>Belønning: '+q.reward.toLocaleString('no-NO')+' kr</small></div>').join('');
+ document.getElementById('taskreward').textContent=questStep>=quests.length?'Alle grunnoppdrag er fullført! Flere oppdrag kommer snart.':'Neste belønning: '+quests[questStep].reward.toLocaleString('no-NO')+' kr';
+}
+function checkQuestLocation(){
+ if(questStep===0&&nearField())rewardQuest();
+ if(questStep===6&&nearAnimals())rewardQuest();
+}
+
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000||.016,.04);last=t;if(started){const throttle=(held.up?1:0)-(held.down?1:0),turn=(held.right?1:0)-(held.left?1:0);tractor.speed+=(throttle*5-tractor.speed*1.7)*dt;if(!throttle)tractor.speed*=Math.pow(.94,dt*60);tractor.speed=Math.max(-4,Math.min(7,tractor.speed));tractor.angle+=turn*(.28+Math.min(1,Math.abs(tractor.speed)/4)*.20)*Math.sign(tractor.speed||1)*dt;
 const nx=tractor.x+Math.cos(tractor.angle)*tractor.speed*dt;
 const ny=tractor.y+Math.sin(tractor.angle)*tractor.speed*dt;
 // Sjekk små steg langs bevegelsen for å unngå at traktoren hopper gjennom hindringer.
 const steps=Math.max(1,Math.ceil(Math.hypot(nx-tractor.x,ny-tractor.y)/.12));
 let canMove=true;
-for(let i=1;i<=steps;i++){const q=i/steps;const tx=tractor.x+(nx-tractor.x)*q,ty=tractor.y+(ny-tractor.y)*q;
- const fx=Math.cos(tractor.angle)*.48,fy=Math.sin(tractor.angle)*.48;
- if(blocked(tx,ty)||blocked(tx+fx,ty+fy)||blocked(tx-fx,ty-fy)){canMove=false;break;}}
+for(let i=1;i<=steps;i++){const q=i/steps;if(blocked(tractor.x+(nx-tractor.x)*q,tractor.y+(ny-tractor.y)*q)){canMove=false;break;}}
 if(canMove){tractor.x=nx;tractor.y=ny;}else{tractor.speed=0;msg('Du traff en hindring – sving unna og prøv igjen.');}
-tractor.x=Math.max(-28,Math.min(31,tractor.x));tractor.y=Math.max(-24,Math.min(26,tractor.y));cam.x+=(tractor.x-cam.x)*Math.min(1,dt*3);cam.y+=(tractor.y-cam.y)*Math.min(1,dt*3);document.getElementById('speed').textContent=Math.round(Math.abs(tractor.speed)*4.1)+' km/t'}drawWorld()}
+tractor.x=Math.max(-28,Math.min(31,tractor.x));tractor.y=Math.max(-24,Math.min(26,tractor.y));checkQuestLocation();cam.x+=(tractor.x-cam.x)*Math.min(1,dt*3);cam.y+=(tractor.y-cam.y)*Math.min(1,dt*3);document.getElementById('speed').textContent=Math.round(Math.abs(tractor.speed)*4.1)+' km/t'}drawWorld()}
 [['up','up'],['down','down'],['left','left'],['right','right']].forEach(([id,k])=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.classList.add('active');try{b.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{held[k]=false;b.classList.remove('active')}))});window.addEventListener('blur',()=>Object.keys(held).forEach(k=>held[k]=false));document.addEventListener('visibilitychange',()=>{if(document.hidden)Object.keys(held).forEach(k=>held[k]=false)});
-document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';msg('Kjør over åsene! Traktoren følger terrenghøyden og mister litt kraft i bratte bakker.')};document.getElementById('sow').onclick=()=>{if(!crop&&money>=5000){money-=5000;crop=1;msg('Åkeren er sådd. Gå til neste dag for å la kornet vokse.')}else msg('Åkeren er allerede sådd, eller du mangler penger.');updateHud()};document.getElementById('harvest').onclick=()=>{if(crop===2){money+=18500;crop=0;msg('Avlingen er høstet og solgt: +18 500 kr!')}else msg('Avlingen er ikke moden ennå. Så først og gå til neste dag.');updateHud()};document.getElementById('feed').onclick=()=>{if(money>=2500){money-=2500;feed+=5;msg('Du kjøpte fôr. Fôrlager: '+feed+' enheter.')}else msg('Ikke nok penger til fôr.');updateHud()};document.getElementById('next').onclick=()=>{day++;fuel=Math.max(0,fuel-2);money-=350;if(crop===1)crop=2;if(feed>0){feed--;msg('Ny dag! Dyra er fôret. Fôr igjen: '+feed+'. Driftskostnad 350 kr.')}else{money-=540;msg('Fôrlageret er tomt! Ekstra dyrekostnad.')}updateHud()};window.addEventListener('resize',resize);resize();updateHud();requestAnimationFrame(frame);
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';msg('Start med oppslagstavla. Kjør til jordet for å ta første oppdrag!')};document.getElementById('quest').onclick=()=>{renderTasks();document.getElementById('tasks').style.display='flex'};
+document.getElementById('closeTasks').onclick=()=>document.getElementById('tasks').style.display='none';document.getElementById('tasks').addEventListener('click',e=>{if(e.target.id==='tasks')e.currentTarget.style.display='none'});
+document.getElementById('plow').onclick=()=>{
+ if(questStep!==1){msg('Følg oppdragene på oppslagstavla først.');return}
+ if(!nearField()){msg('Kjør traktoren bort til jordet før du pløyer.');return}
+ if(!plowed){plowed=true;rewardQuest()}else msg('Jordet er allerede pløyd.')
+};
+document.getElementById('sow').onclick=()=>{
+ if(questStep!==2){msg('Følg oppdragene på oppslagstavla først.');return}
+ if(!nearField()){msg('Du må stå ved jordet for å så.');return}
+ if(!crop&&money>=5000){money-=5000;crop=1;rewardQuest()}else msg('Du mangler penger, eller jordet er allerede sådd.');
+ updateHud()
+};
+document.getElementById('harvest').onclick=()=>{
+ if(questStep!==4){msg('Følg oppdragene på oppslagstavla først.');return}
+ if(!nearField()){msg('Kjør traktoren bort til jordet før du høster.');return}
+ if(crop===2){money+=18500;crop=0;rewardQuest();msg('Avlingen er høstet og solgt! +18 500 kr i salgsinntekt.')}else msg('Avlingen er ikke moden ennå. Gå til neste dag.');
+ updateHud()
+};
+document.getElementById('feed').onclick=()=>{
+ if(questStep!==5){msg('Dette kjøpet er tilgjengelig når oppdraget ber deg om det.');return}
+ if(money>=2500){money-=2500;feed+=5;rewardQuest();msg('Du kjøpte fôr. Fôrlager: '+feed+' enheter.')}else msg('Ikke nok penger til fôr.');
+ updateHud()
+};
+document.getElementById('feedAnimals').onclick=()=>{
+ if(questStep!==7){msg('Kjør gjennom oppdragene på oppslagstavla først.');return}
+ if(!nearAnimals()){msg('Kjør bort til dyreinnhegningen før du fôrer.');return}
+ if(feed>0){feed--;animalsFed=true;rewardQuest();msg('Dyra er fôret! Fôr igjen: '+feed+' enheter.')}else msg('Du har ikke mer fôr. Kjøp fôr først.');
+ updateHud()
+};
+document.getElementById('next').onclick=()=>{
+ day++;fuel=Math.max(0,fuel-2);money-=350;
+ if(crop===1)crop=2;
+ if(questStep===3&&crop===2)rewardQuest();
+ if(feed>0){feed--;msg('Ny dag! Dyra er fôret. Fôr igjen: '+feed+'. Driftskostnad 350 kr.')}else{money-=540;msg('Fôrlageret er tomt! Ekstra dyrekostnad.')}
+ updateHud()
+};
+window.addEventListener('resize',resize);resize();updateHud();requestAnimationFrame(frame);
 })();
 </script></body></html>
